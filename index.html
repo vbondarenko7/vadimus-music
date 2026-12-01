@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вадим Бондаренко — эмбиент для ваших роликов</title>
+<meta name="description" content="Эмбиент из фильма и шортсов канала «Когда все ушли». Треки для ваших видео по 20 $ и музыка под ваш монтаж.">
+<meta property="og:title" content="Вадим Бондаренко — эмбиент для ваших роликов">
+<meta property="og:description" content="Эмбиент из фильма про брошенный отель. Треки для ваших видео и музыка под ваш монтаж.">
+<meta property="og:image" content="media/video/strm.jpg">
+<meta name="theme-color" content="#0b0e13">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&family=Mulish:wght@400;600&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#0b0e13;
+  --ground-2:#11151c;
+  --ink:#efe7da;
+  --ink-2:rgba(239,231,218,.76);
+  --ink-3:rgba(239,231,218,.6);
+  --rule:rgba(239,231,218,.16);
+  --amber:#f0a64a;
+  --amber-ink:#1c1206;
+
+  --serif:"Spectral",Georgia,serif;
+  --sans:"Mulish",-apple-system,"Helvetica Neue",sans-serif;
+  --mono:"Martian Mono",ui-monospace,Menlo,monospace;
+
+  /* шкала по ролям */
+  --t-label:600 .75rem/1.3 var(--sans);
+  --t-ui:400 .9375rem/1.4 var(--sans);
+  --t-body:400 1.0625rem/1.65 var(--sans);
+  --t-lead:400 clamp(1.0625rem, .45vw + .95rem, 1.3125rem)/1.6 var(--sans);
+  --t-h3:400 clamp(1.375rem, .6vw + 1.2rem, 1.625rem)/1.25 var(--serif);
+  --t-h2:300 clamp(2.125rem, 2.6vw + 1.2rem, 3.5rem)/1.08 var(--serif);
+  --t-display:300 clamp(2.625rem, 5vw + 1rem, 6rem)/1.02 var(--serif);
+
+  --gutter:clamp(1.25rem, 4vw, 3.5rem);
+  --sec:clamp(5.5rem, 11vw, 10rem);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);color:var(--ink);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:rgba(239,231,218,.25) var(--ground)}
+body{font:var(--t-body);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--amber-ink)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--ground)}
+::-webkit-scrollbar-thumb{background:rgba(239,231,218,.22);border:3px solid var(--ground);border-radius:6px}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:2px}
+h1,h2,h3{text-wrap:balance;font-feature-settings:"kern","liga"}
+p,li{text-wrap:pretty}
+.num{font-variant-numeric:tabular-nums}
+
+/* два языка в разметке: показывается один */
+html[data-lang="ru"] body [lang="en"],
+html[data-lang="en"] body [lang="ru"]{display:none !important}
+
+/* ───── сцена: кадр из фильма на весь экран ───── */
+.stage{position:fixed;inset:0;z-index:0;background:var(--ground);overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;filter:blur(14px) saturate(.9);transform:scale(1.04);
+  transition:opacity 1.6s var(--ease),filter 1.8s var(--ease),transform 2.4s var(--ease)}
+.scene.is-on{opacity:1;filter:none;transform:scale(1)}
+.veil{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(11,14,19,.6) 0%,rgba(11,14,19,0) 22%,rgba(11,14,19,0) 48%,rgba(11,14,19,.92) 100%),
+    radial-gradient(120% 90% at 60% 40%,rgba(11,14,19,0) 45%,rgba(11,14,19,.55) 100%)}
+.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+/* ───── шапка ───── */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:2rem;
+  padding:1.25rem var(--gutter);padding-top:max(1.25rem,env(safe-area-inset-top));
+  font:var(--t-label);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);
+}
+.bar.is-solid{background:rgba(11,14,19,.94);box-shadow:0 1px 0 var(--rule)}
+.bar .name{color:var(--ink);text-decoration:none;margin-right:auto}
+.bar nav{display:flex;gap:1.75rem}
+.bar nav a{text-decoration:none;color:var(--ink-2);transition:color .3s}
+.bar nav a:hover{color:var(--ink)}
+.lang{display:flex;align-items:center;gap:.35rem}
+.lang button{font:var(--t-label);letter-spacing:.2em;color:var(--ink-3);padding:.4rem .2rem;transition:color .3s}
+.lang button[aria-pressed="true"]{color:var(--ink)}
+.lang span{color:var(--ink-3)}
+
+/* ───── общее ───── */
+main{position:relative;z-index:2}
+.wrap{width:100%;max-width:78rem;margin:0 auto;padding:0 var(--gutter)}
+.sec{padding:var(--sec) 0}
+h2{font:var(--t-h2);letter-spacing:-.015em;margin-bottom:1.25rem;max-width:18ch}
+h3{font:var(--t-h3);margin-bottom:1rem}
+.lead{font:var(--t-lead);color:var(--ink-2);max-width:40rem}
+.btn{display:inline-flex;align-items:center;gap:.7rem;min-height:3.25rem;padding:0 1.6rem;
+  font:600 .9375rem/1 var(--sans);letter-spacing:.04em;text-decoration:none;border-radius:999px;
+  transition:background .35s var(--ease),color .35s var(--ease),border-color .35s,transform .35s var(--ease)}
+.btn svg{width:1rem;height:1rem;flex:none}
+.btn-main{background:var(--amber);color:var(--amber-ink);box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
+.btn-main:hover{background:#f6b866;transform:translateY(-1px)}
+.btn-quiet{border:1px solid rgba(239,231,218,.38);color:var(--ink)}
+.btn-quiet:hover{border-color:var(--ink);background:rgba(239,231,218,.06)}
+
+/* ───── первый экран ───── */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+  padding-bottom:max(clamp(3rem,9vh,6.5rem), var(--cb, 0px))}
+.hero h1{font:var(--t-display);letter-spacing:-.022em;max-width:15ch;margin-bottom:1.75rem;
+  text-shadow:0 2px 40px rgba(0,0,0,.35)}
+.hero h1 em{font-style:italic}
+.hero .lead{color:var(--ink);opacity:.86;max-width:36rem;margin-bottom:2.25rem;text-shadow:0 1px 16px rgba(0,0,0,.5)}
+.actions{display:flex;flex-wrap:wrap;gap:.9rem}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
+.caption{font:400 .8125rem/1.6 var(--sans);color:var(--ink-3);max-width:19rem;text-align:right}
+.reveal{opacity:0;transform:translateY(16px);animation:rise 1.4s var(--ease) forwards}
+.reveal.d2{animation-delay:.18s}.reveal.d3{animation-delay:.36s}.reveal.d4{animation-delay:.9s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ───── звуковой лист ───── */
+.report{background:linear-gradient(90deg,rgba(11,14,19,.94) 0%,rgba(11,14,19,.88) 58%,rgba(11,14,19,.35) 100%)}
+.report .head{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:3rem}
+.sheet{list-style:none;border-top:1px solid var(--rule);max-width:64rem}
+.sheet-labels{display:grid;grid-template-columns:var(--cols);gap:1.5rem;padding:0 0 .85rem;
+  font:var(--t-label);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);max-width:64rem}
+.report{--cols:minmax(9rem,1.1fr) minmax(0,2fr) 5.5rem 4rem 8.5rem}
+.row{display:grid;grid-template-columns:var(--cols);gap:1.5rem;align-items:center;
+  border-bottom:1px solid var(--rule);position:relative;transition:background .5s var(--ease)}
+.row::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:100%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(240,166,74,.13),rgba(240,166,74,0) 70%);opacity:0;transition:opacity .6s var(--ease)}
+.row:hover::before{opacity:.5}
+.row.is-playing::before{opacity:1}
+.play{display:flex;align-items:center;gap:1rem;text-align:left;padding:1.35rem 0;min-height:4.5rem}
+.play .dot{width:2.25rem;height:2.25rem;border-radius:50%;border:1px solid rgba(239,231,218,.4);
+  display:grid;place-items:center;flex:none;transition:background .35s,border-color .35s,color .35s}
+.play .dot svg{width:.8rem;height:.8rem}
+.play:hover .dot{border-color:var(--ink)}
+.row.is-playing .dot{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.play .t{font:400 1.5rem/1 var(--serif);letter-spacing:.01em}
+.row.is-playing .t{color:var(--amber)}
+.where{font:var(--t-ui);color:var(--ink-2)}
+.meta{font:400 .8125rem/1 var(--mono);color:var(--ink-3)}
+.buy,.consent-act button{justify-self:end;font:600 .875rem/1 var(--sans);letter-spacing:.03em;text-decoration:none;color:var(--ink);
+  display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1rem;border:1px solid var(--rule);border-radius:999px;
+  transition:border-color .3s,background .3s;white-space:nowrap}
+.buy:hover,.consent-act button:hover{border-color:var(--amber);background:rgba(240,166,74,.08)}
+.buy svg{width:.8rem;height:.8rem}
+/* остальные треки свёрнуты под строкой-заголовком */
+.more-tracks{max-width:64rem}
+.more-tracks summary{list-style:none;display:flex;align-items:center;gap:1rem;cursor:pointer;
+  padding:1.6rem 0 1.35rem;border-bottom:1px solid var(--rule);font:var(--t-h3);transition:color .3s}
+.more-tracks summary::-webkit-details-marker{display:none}
+.more-tracks summary:hover{color:var(--amber)}
+.more-tracks summary .meta{margin-right:auto}
+.more-tracks summary svg{width:1rem;height:1rem;color:var(--ink-3);transition:transform .4s var(--ease)}
+.more-tracks[open] summary svg{transform:rotate(180deg)}
+.license{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:2rem 4rem;margin-top:var(--sec);max-width:64rem}
+.license ul{list-style:none}
+.license li{padding:1rem 0;border-top:1px solid var(--rule);color:var(--ink-2);max-width:38rem}
+.license li:last-child{border-bottom:1px solid var(--rule)}
+.license li strong{color:var(--ink);font-weight:600}
+
+/* ───── фильм ───── */
+.film{padding:var(--sec) 0;min-height:90vh;display:flex;align-items:center}
+.film .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+.film .lead{color:var(--ink);opacity:.86;text-shadow:0 1px 16px rgba(0,0,0,.6)}
+.film h2{text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.poster{display:block;position:relative;border-radius:6px;overflow:hidden;text-decoration:none;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transition:transform .6s var(--ease)}
+.poster img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.poster .yt{position:absolute;left:1rem;bottom:1rem;display:inline-flex;align-items:center;gap:.6rem;
+  background:rgba(11,14,19,.82);padding:.7rem 1rem;border-radius:999px;font:600 .875rem/1 var(--sans)}
+.poster .yt svg{width:.8rem;height:.8rem;color:var(--amber)}
+.poster:hover{transform:translateY(-3px)}
+.film .more{margin-top:1.5rem;font:var(--t-ui);color:var(--ink-2)}
+
+/* ───── заказ ───── */
+.order{background:linear-gradient(180deg,rgba(11,14,19,0) 0%,rgba(11,14,19,.9) 30%,rgba(11,14,19,.96) 100%)}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,6rem);align-items:start}
+.steps{list-style:none;counter-reset:s;margin-bottom:2.5rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.5rem minmax(0,1fr);padding:1.1rem 0;border-top:1px solid var(--rule);color:var(--ink-2)}
+.steps li:last-child{border-bottom:1px solid var(--rule)}
+.steps li::before{content:counter(s);font:400 .8125rem/1.9 var(--mono);color:var(--amber)}
+
+footer{position:relative;z-index:2;background:var(--ground);padding:2.5rem 0 calc(2.5rem + var(--tp, 0px));
+  font:var(--t-ui);color:var(--ink-3)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
+footer .who{color:var(--ink);margin-right:auto}
+footer button{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+
+/* ───── согласие на cookie: над плеером, если он открыт ───── */
+.consent{position:fixed;z-index:40;left:var(--gutter);right:var(--gutter);max-width:34rem;
+  bottom:calc(var(--tp, env(safe-area-inset-bottom, 0px)) + 1rem);
+  padding:1.1rem 1.25rem;background:rgba(11,14,19,.94);border:1px solid var(--rule);border-radius:6px;
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.7);font:var(--t-ui);color:var(--ink-2);transition:bottom .7s var(--ease)}
+.consent p{margin-bottom:1rem}
+.consent-act{display:flex;flex-wrap:wrap;gap:.6rem}
+.consent.is-notice .consent-act{display:none}
+.consent.is-notice p{margin-bottom:0}
+
+/* ───── транспорт: что играет сейчас ───── */
+.transport{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(11,14,19,.94);border-top:1px solid var(--rule);
+  padding:.85rem var(--gutter);padding-bottom:max(.85rem,env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:.6rem 1rem;align-items:center;
+  transform:translateY(110%);transition:transform .7s var(--ease)}
+.transport.is-on{transform:none}
+.tp-toggle{width:2.75rem;height:2.75rem;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center}
+.tp-toggle svg{width:.9rem;height:.9rem}
+.tp-next{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid rgba(239,231,218,.4);display:grid;place-items:center;transition:border-color .3s}
+.tp-next:hover{border-color:var(--ink)}
+.tp-next svg{width:.85rem;height:.85rem}
+.tp-now{min-width:0}
+.tp-title{font:400 1.125rem/1.2 var(--serif)}
+.tp-scene{font:400 .8125rem/1.3 var(--sans);color:var(--ink-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.2rem}
+.tc{position:relative;font:400 1rem/1 var(--mono);letter-spacing:.04em}
+.tc .ghost{color:rgba(239,231,218,.1)}
+.tc .lit{position:absolute;inset:0;color:var(--amber)}
+.tp-wave{grid-column:1/-1;position:relative;height:2.5rem;border-radius:2px}
+.tp-wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.tp-seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tp-wave:has(.tp-seek:focus-visible){outline:2px solid var(--amber);outline-offset:4px}
+
+/* ───── телефон и планшет ───── */
+@media (max-width:900px){
+  .bar nav{display:none}
+  .report{background:rgba(11,14,19,.86)}
+  .sheet-labels{display:none}
+  /* строка в две линии: название и «Купить», под ними описание и темп */
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;padding:0 0 .9rem}
+  .row .play{grid-column:1;grid-row:1;padding:.75rem 0 .3rem;min-height:3.5rem}
+  .row .buy{grid-column:2;grid-row:1;padding:.6rem .85rem}
+  .row .where{grid-column:1/-1;grid-row:2;padding:0 4.75rem 0 3.25rem;font-size:.875rem}
+  .row .meta{grid-column:1/-1;grid-row:2;justify-self:end;align-self:start;padding-top:.25rem}
+  .row .meta.len{display:none}
+  .play .t{font-size:1.3rem}
+  .license,.film .wrap,.order .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-foot{flex-direction:column;align-items:flex-start}
+  .caption{text-align:left}
+  .tc{font-size:.8125rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="stage" aria-hidden="true">
+  <video class="scene is-on" data-scene="strm" src="media/video/strm.mp4" poster="media/video/strm.jpg" muted loop playsinline autoplay preload="auto"></video>
+  <!-- петли остальных треков скрипт добавляет из TRACKS -->
+  <div class="veil"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="name" href="#top"><span lang="ru">Вадим Бондаренко</span><span lang="en">Vadim Bondarenko</span></a>
+  <nav>
+    <a href="#tracks"><span lang="ru">Треки</span><span lang="en">Tracks</span></a>
+    <a href="#order"><span lang="ru">Музыка под ролик</span><span lang="en">Music for your video</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Язык / Language">
+    <button type="button" data-set-lang="ru" aria-pressed="true">RU</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-scene="strm">
+    <div class="wrap">
+      <h1 class="reveal">
+        <span lang="ru">Нужна тихая музыка под&nbsp;ваш ролик?</span>
+        <span lang="en">Need quiet music for&nbsp;your video?</span>
+      </h1>
+      <div class="hero-foot">
+        <div>
+          <p class="lead reveal d2">
+            <span lang="ru">Я пишу эмбиент. Он звучит в фильме и шортсах канала «Когда все ушли» про заброшенные места. Здесь можно послушать треки, купить любой для своего видео или заказать музыку под ваш монтаж.</span>
+            <span lang="en">I write ambient music. It plays in the film and Shorts of Once Everyone Left, a channel about abandoned places. Here you can listen, buy any track for your own video, or order music written for your edit.</span>
+          </p>
+          <div class="actions reveal d3">
+            <button class="btn btn-main" type="button" data-play-first>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>
+              <span lang="ru">Слушать треки</span><span lang="en">Listen</span>
+            </button>
+            <a class="btn btn-quiet" href="#order"><span lang="ru">Музыка под ваш ролик</span><span lang="en">Music for your video</span></a>
+          </div>
+        </div>
+        <p class="caption reveal d4">
+          <span lang="ru">Кадр из фильма: остров Кастелоризо из окон брошенного отеля, Каш</span>
+          <span lang="en">Still from the film: Kastellorizo island from the windows of an abandoned hotel, Kaş</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="report sec" id="tracks">
+    <div class="wrap">
+      <div class="head">
+        <h2><span lang="ru">Треки</span><span lang="en">Tracks</span></h2>
+        <p class="lead">
+          <span lang="ru">Нажмите на трек, и заиграет отрывок на полторы минуты. Первые семь звучат в фильме про брошенный отель: под ними фон сменится на кадр, где трек звучал.</span>
+          <span lang="en">Press a track to hear a 90-second preview. The first seven play in the film about the abandoned hotel, and the background changes to the shot each one played under.</span>
+        </p>
+      </div>
+      <div class="sheet-labels" aria-hidden="true">
+        <span><span lang="ru">Трек</span><span lang="en">Track</span></span>
+        <span><span lang="ru">Где звучит</span><span lang="en">Where it plays</span></span>
+        <span><span lang="ru">Темп</span><span lang="en">Tempo</span></span>
+        <span><span lang="ru">Длина</span><span lang="en">Length</span></span>
+        <span></span>
+      </div>
+      <ol class="sheet" id="sheet"></ol>
+      <details class="more-tracks" id="more">
+        <summary>
+          <span lang="ru">Другие треки</span><span lang="en">More tracks</span>
+          <span class="meta num" id="moreCount"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <ol class="sheet" id="sheetMore" start="8"></ol>
+      </details>
+      <details class="more-tracks" id="series">
+        <summary>
+          <span lang="ru">Серия Cinematic Ambient</span><span lang="en">Cinematic Ambient series</span>
+          <span class="meta num" id="seriesCount"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <ol class="sheet" id="sheetSeries" start="28"></ol>
+      </details>
+
+      <div class="license">
+        <h3><span lang="ru">Что можно с купленным треком</span><span lang="en">What you can do with a track</span></h3>
+        <ul>
+          <li>
+            <span lang="ru"><strong>Ставить в свои ролики и фильмы,</strong> в том числе на YouTube.</span>
+            <span lang="en"><strong>Use it in your own videos and films,</strong> YouTube included.</span>
+          </li>
+          <li>
+            <span lang="ru"><strong>Лицензия неисключительная:</strong> права на музыку остаются у меня, и этот же трек могут купить другие авторы.</span>
+            <span lang="en"><strong>The license is non-exclusive:</strong> I keep the rights, and other authors can buy the same track.</span>
+          </li>
+          <li>
+            <span lang="ru"><strong>20 $ за трек.</strong> Напишите мне в Telegram, какой трек нужен. После оплаты пришлю полный трек в WAV и лицензию в PDF.</span>
+            <span lang="en"><strong>$20 per track.</strong> Message me on Telegram with the track you want. After payment I send the full track as WAV and the license as PDF.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="film" data-scene="dek">
+    <div class="wrap">
+      <div>
+        <h2><span lang="ru">Как это звучит под картинкой</span><span lang="en">How it sounds under picture</span></h2>
+        <p class="lead">
+          <span lang="ru">Двенадцать минут про брошенный отель с аквапарком в Каше. Вся музыка в фильме моя.</span>
+          <span lang="en">Five and a half minutes, no words, inside an abandoned hotel with a water park in Kaş, Turkey. All the music in it is mine.</span>
+        </p>
+        <p class="more">
+          <span lang="ru">Ещё три коротких ролика — на <a href="https://www.youtube.com/channel/UCnNXUUSv5xMdCNgYWUn8g8A/shorts" target="_blank" rel="noopener">канале «Когда все ушли»</a>.</span>
+          <span lang="en">The channel: <a href="https://www.youtube.com/channel/UCWKKMzJweWGQa4saRbm1kdw" target="_blank" rel="noopener">Once Everyone Left</a>.</span>
+        </p>
+      </div>
+      <div>
+        <a class="poster" lang="ru" href="https://youtu.be/Qru0GeBGs4E" target="_blank" rel="noopener">
+          <img src="media/film.jpg" alt="Превью фильма: брошенный отель с аквапарком в Каше" loading="lazy" width="1280" height="720">
+          <span class="yt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>Смотреть на YouTube</span>
+        </a>
+        <a class="poster" lang="en" href="https://youtu.be/iupS-DYhogA" target="_blank" rel="noopener">
+          <img src="media/film-en.jpg" alt="Film thumbnail: an abandoned hotel with a water park in Kaş" loading="lazy" width="1280" height="720">
+          <span class="yt"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>Watch on YouTube</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="order sec" id="order" data-scene="kas">
+    <div class="wrap">
+      <div>
+        <h2><span lang="ru">Музыка под ваш ролик</span><span lang="en">Music written for your video</span></h2>
+        <p class="lead">
+          <span lang="ru">Пришлите ролик, и я напишу музыку прямо под него. Работаю в Ableton: смотрю монтаж и играю под картинку, поэтому музыка меняется вместе со сценами.</span>
+          <span lang="en">Send me your video and I'll write music for it. I work in Ableton: I watch the edit and play along with the picture, so the music changes with the scenes.</span>
+        </p>
+      </div>
+      <div>
+        <ol class="steps">
+          <li>
+            <span lang="ru">Пришлите ссылку на ролик или черновой монтаж и напишите, какое нужно настроение.</span>
+            <span lang="en">Send a link to the video or a rough cut, and say what mood you need.</span>
+          </li>
+          <li>
+            <span lang="ru">Я посмотрю и назову цену и срок.</span>
+            <span lang="en">I watch it and tell you the price and the time it takes.</span>
+          </li>
+          <li>
+            <span lang="ru">Пишу музыку под картинку и присылаю готовый трек в WAV.</span>
+            <span lang="en">I write the music to picture and send the finished track as WAV.</span>
+          </li>
+        </ol>
+        <a class="btn btn-main" data-tg="order" href="https://t.me/vad6272" target="_blank" rel="noopener">
+          <span lang="ru">Написать в Telegram</span><span lang="en">Message me on Telegram</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="who"><span lang="ru">Вадим Бондаренко, 2026</span><span lang="en">Vadim Bondarenko, 2026</span></span>
+    <a href="https://t.me/vad6272" target="_blank" rel="noopener">Telegram</a>
+    <a lang="ru" href="https://www.youtube.com/channel/UCnNXUUSv5xMdCNgYWUn8g8A" target="_blank" rel="noopener">YouTube</a>
+    <a lang="en" href="https://www.youtube.com/channel/UCWKKMzJweWGQa4saRbm1kdw" target="_blank" rel="noopener">YouTube</a>
+    <button type="button" data-consent-open><span lang="ru">Настройки cookie</span><span lang="en">Cookie settings</span></button>
+  </div>
+</footer>
+
+<section class="consent reveal" id="consent" aria-label="Cookie" hidden>
+  <p>
+    <span lang="ru">Сайт использует cookie. <a href="privacy.html">Подробнее</a></span>
+    <span lang="en">This site uses cookies. <a href="privacy.html">More details</a></span>
+  </p>
+  <div class="consent-act">
+    <button type="button" data-consent="all"><span lang="ru">Принять</span><span lang="en">Accept</span></button>
+    <button type="button" data-consent="necessary"><span lang="ru">Только необходимые</span><span lang="en">Necessary only</span></button>
+  </div>
+</section>
+
+<div class="transport" id="transport" aria-label="Плеер">
+  <button class="tp-toggle" id="tpToggle" type="button" aria-label="Пауза">
+    <svg viewBox="0 0 16 16" aria-hidden="true" id="tpIcon"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+  </button>
+  <button class="tp-next" id="tpNext" type="button" aria-label="Следующий">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5v11l8-5.5zM11.5 2.5h2v11h-2z" fill="currentColor"/></svg>
+  </button>
+  <div class="tp-now">
+    <div class="tp-title" id="tpTitle"></div>
+    <div class="tp-scene" id="tpScene"></div>
+  </div>
+  <div class="tc num" aria-hidden="true"><span class="ghost">88:88:88</span><span class="lit" id="tc">00:00:00</span></div>
+  <div class="tp-wave"><canvas id="tpWave" aria-hidden="true"></canvas><input class="tp-seek" id="tpSeek" type="range" min="0" max="90" step="0.1" value="0" aria-label="Перемотка"></div>
+</div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+(() => {
+  /* ═════ СЧЁТЧИКИ — впишите номера между кавычками. Пустые кавычки — этот счётчик не грузится ═════ */
+  const COUNTERS = {
+    metrika: '114806768',   // Яндекс Метрика, номер счётчика: '12345678'
+    ga4: 'G-T8HP87RZ5S',    // Google Analytics 4: 'G-XXXXXXXXXX'
+    googleAds: '',          // Google Ads: 'AW-123456789'
+    googleAdsBuyLabel: '',  // Google Ads, метка конверсии для «Купить» (часть после косой черты): 'AbC-dEfGh12'
+    metaPixel: '',          // Meta Pixel (Facebook, Instagram): '1234567890123456'
+    vk: '',                 // VK Реклама / Top.Mail.ru, номер пикселя: '3512345'
+    metrikaWithoutConsent: false, // true — Метрика грузится и без согласия на cookie
+  };
+
+  /* метка из ссылки (?from=yt-hut, utm_*) — на всю вкладку, уходит в каждое событие */
+  let source = {};
+  try {
+    const s = {};
+    new URLSearchParams(location.search).forEach((v, k) => { if (k === 'from' || k.startsWith('utm_')) s[k] = v; });
+    if (Object.keys(s).length) sessionStorage.setItem('src', JSON.stringify(s));
+    source = JSON.parse(sessionStorage.getItem('src') || '{}');
+  } catch (e) {}
+
+  /* внешние скрипты — только после согласия; on — что уже загружено */
+  const on = {};
+  const loadScript = src => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
+  const startCounters = all => {
+    const C = COUNTERS;
+    if (C.metrika && !on.metrika && (all || C.metrikaWithoutConsent)) {
+      on.metrika = true;
+      window.ym = window.ym || function () { (ym.a = ym.a || []).push(arguments); }; ym.l = +new Date();
+      loadScript('https://mc.yandex.ru/metrika/tag.js');
+      ym(+C.metrika, 'init', {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
+    }
+    if (!all) return;
+    if ((C.ga4 || C.googleAds) && !on.google) {
+      on.google = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      const denied = {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'};
+      gtag('consent', 'default', denied);
+      gtag('consent', 'update', Object.fromEntries(Object.keys(denied).map(k => [k, 'granted'])));
+      gtag('js', new Date());
+      if (C.ga4) gtag('config', C.ga4);
+      if (C.googleAds) gtag('config', C.googleAds);
+      loadScript('https://www.googletagmanager.com/gtag/js?id=' + (C.ga4 || C.googleAds));
+    }
+    if (C.metaPixel && !on.meta) {
+      on.meta = true;
+      const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
+      window._fbq = window._fbq || f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+      loadScript('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', C.metaPixel); fbq('track', 'PageView');
+    }
+    if (C.vk && !on.vk) {
+      on.vk = true;
+      (window._tmr = window._tmr || []).push({id: C.vk, type: 'pageView', start: Date.now()});
+      loadScript('https://top-fwz1.mail.ru/js/code.js');
+    }
+  };
+
+  /* одно событие — во все загруженные системы */
+  const track = (name, params = {}) => {
+    const C = COUNTERS, p = {...params, ...source};
+    try {
+      if (on.metrika) ym(+C.metrika, 'reachGoal', name, p);
+      if (on.google) {
+        gtag('event', name, p);
+        if (name === 'buy_click' && C.googleAds && C.googleAdsBuyLabel)
+          gtag('event', 'conversion', {send_to: `${C.googleAds}/${C.googleAdsBuyLabel}`, value: p.value, currency: p.currency});
+      }
+      if (on.meta) {
+        const std = {buy_click: 'InitiateCheckout', order_click: 'Contact'}[name];
+        std ? fbq('track', std, p) : fbq('trackCustom', name, p);
+      }
+      if (on.vk) _tmr.push({type: 'reachGoal', id: C.vk, goal: name, params: p});
+    } catch (e) {}
+  };
+
+  /* плашка согласия: выбор в localStorage; «Настройки cookie» в подвале открывают её снова */
+  const consentBox = document.getElementById('consent');
+  let consent = null;
+  try { consent = localStorage.getItem('consent'); } catch (e) {}
+  const choose = v => {
+    consent = v;
+    try { localStorage.setItem('consent', v); } catch (e) {}
+    consentBox.hidden = true;
+    /* отказ после согласия: загруженное не выгрузить, поэтому страница открывается заново без счётчиков */
+    if (v !== 'all' && (on.google || on.meta || on.vk || (on.metrika && !COUNTERS.metrikaWithoutConsent))) location.reload();
+    else startCounters(v === 'all');
+  };
+  consentBox.addEventListener('click', e => { const b = e.target.closest('[data-consent]'); if (b) choose(b.dataset.consent); });
+  document.querySelector('[data-consent-open]').addEventListener('click', () => { consentBox.classList.remove('is-notice'); consentBox.hidden = false; });
+  /* пока плашка видна, первый экран приподнят, чтобы она не закрывала кнопки */
+  new ResizeObserver(() => document.body.style.setProperty('--cb', consentBox.offsetHeight ? consentBox.offsetHeight + 16 + 'px' : '0px')).observe(consentBox);
+  /* согласие до включения спрашиваем только там, где этого требует закон: ЕС, Великобритания, Швейцария, Норвегия,
+     Исландия, Турция (по часовому поясу устройства). Остальным счётчики сразу и на 6 с строчка «Сайт использует cookie». */
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  const strict = /^Europe\/(?!Moscow|Kaliningrad|Samara|Volgograd|Saratov|Ulyanovsk|Astrakhan|Kirov|Simferopol|Minsk)/.test(tz)
+    || /^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)$|^Asia\/(Nicosia|Famagusta)$/.test(tz);
+  if (consent) startCounters(consent === 'all');
+  else if (strict) { consentBox.hidden = false; startCounters(false); }
+  else {
+    choose('all');
+    consentBox.classList.add('is-notice'); consentBox.hidden = false;
+    setTimeout(() => { if (consentBox.classList.contains('is-notice')) consentBox.hidden = true; }, 6000);
+  }
+
+  const TG = 'https://t.me/vad6272';
+  const TRACKS = [
+    {id:'strm', t:'strM', bpm:40, len:'5:00',
+      ru:'Английская версия фильма, вступление: остров в окнах', en:'English cut of the film, opening: the island in the windows'},
+    {id:'ltr', t:'ltr', bpm:60, len:'3:04',
+      ru:'Фильм: терраса и закат. Шортс «Отель»', en:'Film: the terrace at sunset. Short “Hotel”'},
+    {id:'alin', t:'alin', bpm:60, len:'3:44',
+      ru:'Фильм: тёмные комнаты, под выдуманные истории про отель', en:'Film: dark rooms, under made-up stories about the hotel'},
+    {id:'miro', t:'miro', bpm:60, len:'3:49',
+      ru:'Фильм: колоннада в саду. Шортс «Роща»', en:'Film: the colonnade in the garden. Short “Olive grove”'},
+    {id:'kas', t:'kas', bpm:80, len:'5:34',
+      ru:'Фильм: спуск по водной горке', en:'Film: going down the water slide'},
+    {id:'ice', t:'ice', bpm:40, len:'2:36',
+      ru:'Фильм: сумерки в пустых комнатах. Шортс «Горки»', en:'Film: dusk in the empty rooms. Short “Slides”'},
+    {id:'dek', t:'dek', bpm:40, len:'5:04',
+      ru:'Фильм: финал, закат над морем', en:'Film: the ending, sunset over the sea'},
+    /* дальше — не из фильма; bpm:null — темп не известен */
+    {id:'termino', t:'Termino', bpm:null, len:'7:00', ru:'Медленный гул, руины', en:'Slow drone, ruins'},
+    {id:'reborn', t:'Reborn', bpm:40, len:'5:04', ru:'Тихий, медитативный', en:'Quiet and meditative'},
+    {id:'ropot', t:'Ropot', bpm:60, len:'4:54', ru:'Протяжное эхо', en:'Long, drawn-out echoes'},
+    {id:'tre', t:'tre', bpm:80, len:'6:00', ru:'Тянущийся гул, напряжение', en:'A long drone that holds tension'},
+    {id:'kr', t:'kr', bpm:40, len:'9:54', ru:'Канал Cosmic Stoic, видео № 6', en:'Cosmic Stoic channel, video No. 6'},
+    {id:'nr7', t:'nr7', bpm:120, len:'9:33', ru:'Долгий и спокойный, дорога к морю', en:'Long and calm, a road to the sea'},
+    {id:'sat', t:'sat', bpm:120, len:'4:36', ru:'Драматичный, тяжёлый', en:'Dramatic and heavy'},
+    {id:'und', t:'und', bpm:120, len:'4:16', ru:'Драматичный, одинокий', en:'Dramatic and lonely'},
+    {id:'post', t:'post', bpm:60, len:'3:12', ru:'Канал Cosmic Stoic, видео № 11', en:'Cosmic Stoic channel, video No. 11'},
+    {id:'plato', t:'plato', bpm:60, len:'4:08', ru:'Широкий, торжественный', en:'Wide and solemn'},
+    {id:'hp', t:'hp', bpm:40, len:'3:18', ru:'Светлый, с надеждой', en:'Bright and hopeful'},
+    {id:'nte', t:'nte', bpm:40, len:'3:00', ru:'Эпичный, как что-то древнее', en:'Epic, like something ancient'},
+    {id:'art', t:'art', bpm:120, len:'3:12', ru:'Эпичный, над облаками', en:'Epic, above the clouds'},
+    {id:'b3', t:'b3', bpm:60, len:'2:48', ru:'Медленно плывёт в пустоте', en:'Slowly drifting in empty space'},
+    {id:'bra', t:'bra', bpm:40, len:'1:36', ru:'Короткий, медитативный, руины', en:'Short and meditative, ruins'},
+    {id:'p1', t:'P1', bpm:120, len:'4:09', ru:'Медитативный, тёмный', en:'Meditative and dark'},
+    {id:'dp', t:'dp', bpm:120, len:'8:14', ru:'Драматичная пауза, долгое ожидание', en:'A dramatic pause, a long wait'},
+    {id:'amb4', t:'amb_4', bpm:40, len:'5:00', ru:'Медитация в горах', en:'Meditation in the mountains'},
+    {id:'kosmik', t:'kosmik', bpm:76, len:'3:09', ru:'Космос, тихий фон', en:'Space, a quiet background'},
+    {id:'wind', t:'wind', bpm:40, len:'5:12', ru:'Ветер, ровный гул', en:'Wind, a steady hum'},
+
+    /* серия Cinematic Ambient, своих петель нет — фон не меняется */
+    {id:'a01', t:'Ambient 01', bpm:60, len:'4:52', ru:'Безмолвный монолит', en:'A silent monolith'},
+    {id:'a02', t:'Ambient 02', bpm:60, len:'5:09', ru:'Дождь над мёртвыми машинами', en:'Rain on dead machines'},
+    {id:'a03', t:'Ambient 03', bpm:60, len:'5:18', ru:'Холодное стекло', en:'Cold glass'},
+    {id:'a04', t:'Ambient 04', bpm:60, len:'5:24', ru:'Глубокое подводное течение', en:'A deep undercurrent'},
+    {id:'a05', t:'Ambient 05', bpm:60, len:'5:20', ru:'Пустой собор', en:'An empty cathedral'},
+    {id:'a06', t:'Ambient 06', bpm:60, len:'5:07', ru:'Маяк в тумане', en:'A lighthouse in the fog'},
+    {id:'a07', t:'Ambient 07', bpm:60, len:'5:13', ru:'Ржавчина и железо, тёмный', en:'Rust and iron, dark'},
+    {id:'a08', t:'Ambient 08', bpm:60, len:'5:30', ru:'Утренний туман, медитативный', en:'Morning mist, meditative'},
+    {id:'a09', t:'Ambient 09', bpm:60, len:'5:22', ru:'В бездну, тёмный', en:'Into the abyss, dark'},
+    {id:'a10', t:'Ambient 10', bpm:60, len:'4:39', ru:'Торжественное прощание', en:'A solemn farewell'},
+    {id:'a11', t:'Ambient 11', bpm:60, len:'4:43', ru:'Уходящее воспоминание', en:'A fading memory'},
+    {id:'a12', t:'Ambient 12', bpm:60, len:'4:58', ru:'Подвешенное стекло', en:'Suspended glass'},
+    {id:'a13', t:'Ambient 13', bpm:60, len:'4:52', ru:'Ночное бдение, драматичный', en:'A night vigil, dramatic'},
+    {id:'a14', t:'Ambient 14', bpm:60, len:'5:05', ru:'Тихая надежда', en:'Quiet hope'},
+    {id:'a15', t:'Ambient 15', bpm:60, len:'4:34', ru:'Тяжело на сердце, тёмный', en:'A heavy heart, dark'},
+    {id:'a16', t:'Ambient 16', bpm:60, len:'4:59', ru:'Далёкая печаль', en:'Distant sorrow'},
+    {id:'a17', t:'Ambient 17', bpm:60, len:'4:44', ru:'Чёрная глубина', en:'Black depths'},
+    {id:'a18', t:'Ambient 18', bpm:60, len:'4:27', ru:'Нежный свет', en:'Tender light'},
+    {id:'a19', t:'Ambient 19', bpm:60, len:'5:27', ru:'Потерянное время, ностальгия', en:'Lost time, nostalgic'},
+    {id:'a20', t:'Ambient 20', bpm:60, len:'4:45', ru:'Неотступное эхо', en:'Haunting echoes'},
+    {id:'a21', t:'Ambient 21', bpm:105, len:'2:44', ru:'Северная тишина', en:'Northern silence'},
+    {id:'a22', t:'Ambient 22', bpm:105, len:'2:45', ru:'Внутренний диалог', en:'An inner dialogue'},
+    {id:'a23', t:'Ambient 23', bpm:105, len:'2:40', ru:'Медленная спираль, гипнотический', en:'A slow spiral, hypnotic'},
+    {id:'a24', t:'Ambient 24', bpm:105, len:'2:53', ru:'Зимняя элегия', en:'A winter elegy'},
+    {id:'a25', t:'Ambient 25', bpm:105, len:'2:53', ru:'Перекличка через долину', en:'Calls across the valley'},
+    {id:'a26', t:'Ambient 26', bpm:105, len:'2:53', ru:'Древний ледник', en:'An ancient glacier'},
+    {id:'a27', t:'Ambient 27', bpm:105, len:'3:02', ru:'Полночный пульс, напряжение', en:'Midnight pulse, suspense'},
+    {id:'a28', t:'Ambient 28', bpm:105, len:'2:32', ru:'Блуждающие огни', en:'Wandering lights'},
+    {id:'a29', t:'Ambient 29', bpm:105, len:'2:45', ru:'Песня глубины', en:'Song of the deep'},
+    {id:'a30', t:'Ambient 30', bpm:105, len:'3:03', ru:'Поворот, с надеждой', en:'A turning point, hopeful'},
+  ];
+  const FILM = 7, SERIES = 27; /* 0–6 из фильма; 7–26 «Другие треки»; дальше серия Cinematic Ambient */
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const icon = {
+    play:'<path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/>',
+    pause:'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>',
+    arrow:'<path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const lang = () => root.dataset.lang;
+  const msg = (kind, t) => kind === 'buy'
+    ? (lang() === 'ru' ? `Здравствуйте! Хочу купить трек ${t}.` : `Hi! I'd like to buy the track ${t}.`)
+    : (lang() === 'ru' ? 'Здравствуйте! Хочу заказать музыку под ролик.' : "Hi! I'd like to order music for my video.");
+  const tgLink = (kind, t) => `${TG}?text=${encodeURIComponent(msg(kind, t))}`;
+
+  /* звуковой лист */
+  const rowHtml = k => `
+    <li class="row" data-id="${k.id}">
+      <button class="play" type="button" aria-pressed="false">
+        <span class="dot"><svg viewBox="0 0 16 16" aria-hidden="true">${icon.play}</svg></span>
+        <span class="t">${k.t}</span>
+      </button>
+      <span class="where"><span lang="ru">${k.ru}</span><span lang="en">${k.en}</span></span>
+      <span class="meta num">${k.bpm ? k.bpm + ' BPM' : '—'}</span>
+      <span class="meta len num">${k.len}</span>
+      <a class="buy" data-tg="buy" data-t="${k.t}" href="${TG}" target="_blank" rel="noopener">
+        <span lang="ru">Купить · 20 $</span><span lang="en">Buy · $20</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">${icon.arrow}</svg>
+      </a>
+    </li>`;
+  const sheet = $('#sheet'), more = $('#more');
+  sheet.innerHTML = TRACKS.slice(0, FILM).map(rowHtml).join('');
+  $('#sheetMore').innerHTML = TRACKS.slice(FILM, SERIES).map(rowHtml).join('');
+  $('#moreCount').textContent = SERIES - FILM;
+  $('#sheetSeries').innerHTML = TRACKS.slice(SERIES).map(rowHtml).join('');
+  $('#seriesCount').textContent = TRACKS.length - SERIES;
+
+  /* неразрывный пробел после коротких русских слов */
+  const typograf = () => {
+    const re = /(^|[\s(«])(а|в|во|и|к|ко|о|об|с|со|у|на|по|за|из|от|до|не|ни|но|я|же|под|про|для|без)\s+/gi;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (n.parentElement.closest('[lang="en"],script,style')) continue;
+      const v = n.nodeValue.replace(re, '$1$2 ');
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  };
+
+  /* язык */
+  const TITLES = {ru:'Вадим Бондаренко — эмбиент для ваших роликов', en:'Vadim Bondarenko — ambient music for your videos'};
+  const setLang = l => {
+    root.dataset.lang = l; root.lang = l; document.title = TITLES[l];
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setLang === l));
+    $('#transport').setAttribute('aria-label', l === 'ru' ? 'Плеер' : 'Player');
+    $('#tpSeek').setAttribute('aria-label', l === 'ru' ? 'Перемотка' : 'Seek');
+    $('#tpNext').setAttribute('aria-label', l === 'ru' ? 'Следующий' : 'Next');
+    if (current) showNow(current);
+    syncToggle();
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  };
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.setLang !== lang()) track('lang_switch', {lang: b.dataset.setLang});
+    setLang(b.dataset.setLang);
+  }));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-tg]');
+    if (a) {
+      a.href = tgLink(a.dataset.tg, a.dataset.t);
+      if (a.dataset.tg === 'buy') track('buy_click', {track_id: a.closest('.row').dataset.id, track_title: a.dataset.t, value: 20, currency: 'USD'});
+      else track('order_click');
+    }
+    const film = e.target.closest('.poster');
+    if (film) track('film_click', {url: film.href});
+  });
+
+  /* сцена */
+  /* петля трека грузится только при первом нажатии; нет файла — фон остаётся прежним */
+  const veil = $('.veil');
+  TRACKS.slice(1, SERIES).forEach(k => veil.insertAdjacentHTML('beforebegin',
+    `<video class="scene" data-scene="${k.id}" muted loop playsinline preload="none"></video>`));
+  const scenes = {};
+  document.querySelectorAll('.scene').forEach(v => scenes[v.dataset.scene] = v);
+  let shown = 'strm';
+  const showScene = id => {
+    if (id === shown || !scenes[id]) return;
+    const v = scenes[id];
+    if (!v.src) { v.poster = `media/video/${id}.jpg`; v.src = `media/video/${id}.mp4`; }
+    const on = () => {
+      if (shown !== id) return; /* пока грузилась, уже нажали другой трек */
+      Object.values(scenes).forEach(o => { if (o !== v) { o.classList.remove('is-on'); setTimeout(() => o.classList.contains('is-on') || o.pause(), 1800); } });
+      v.classList.add('is-on');
+    };
+    shown = id;
+    if (reduce) { on(); return; }
+    v.play().catch(() => {});
+    v.readyState >= 2 ? on() : v.addEventListener('loadeddata', on, {once:true});
+  };
+  if (reduce) scenes.strm.pause();
+
+  /* плеер */
+  const audio = $('#audio'), tp = $('#transport'), seek = $('#tpSeek');
+  let current = null;
+  const byId = id => TRACKS.find(k => k.id === id);
+  const showNow = k => {
+    $('#tpTitle').textContent = k.t;
+    $('#tpScene').textContent = k[lang()];
+  };
+  const syncToggle = () => {
+    const playing = !audio.paused;
+    $('#tpIcon').innerHTML = playing ? icon.pause : icon.play;
+    $('#tpToggle').setAttribute('aria-label', playing ? (lang() === 'ru' ? 'Пауза' : 'Pause') : (lang() === 'ru' ? 'Играть' : 'Play'));
+    document.querySelectorAll('.row').forEach(r => {
+      const on = current && r.dataset.id === current.id && playing;
+      r.classList.toggle('is-playing', !!on);
+      r.querySelector('.play').setAttribute('aria-pressed', on ? 'true' : 'false');
+      r.querySelector('.dot svg').innerHTML = on ? icon.pause : icon.play;
+    });
+  };
+  const play = id => {
+    const k = byId(id);
+    if (current && current.id === id) { audio.paused ? audio.play() : audio.pause(); return; }
+    current = k;
+    track('play_track', {track_id: id, track_title: k.t});
+    audio.src = `media/audio/${id}.mp3`;
+    audio.play().catch(() => {});
+    showNow(k); showScene(id);
+    const i = TRACKS.indexOf(k);
+    if (i >= SERIES) $('#series').open = true; else if (i >= FILM) more.open = true;
+    tp.classList.add('is-on');
+    document.body.style.setProperty('--tp', tp.offsetHeight + 'px');
+  };
+  const next = () => {
+    const i = current ? TRACKS.indexOf(current) : -1;
+    play(TRACKS[(i + 1) % TRACKS.length].id);
+  };
+  /* отрывка ещё нет — так и пишем в плеере, страница работает дальше */
+  audio.addEventListener('error', () => {
+    if (current) $('#tpScene').textContent = lang() === 'ru' ? 'Отрывок скоро появится' : 'Preview coming soon';
+  });
+  $('#tracks').addEventListener('click', e => {
+    const b = e.target.closest('.play');
+    if (b) play(b.closest('.row').dataset.id);
+  });
+  $('[data-play-first]').addEventListener('click', () => {
+    play(TRACKS[0].id);
+    $('#tracks').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+  });
+  $('#tpToggle').addEventListener('click', () => current && (audio.paused ? audio.play() : audio.pause()));
+  ['play','pause'].forEach(ev => audio.addEventListener(ev, syncToggle));
+  $('#tpNext').addEventListener('click', next);
+  /* дослушал отрывок до половины и до конца — по разу на трек */
+  const heard = new Set();
+  const once = (name, k) => { if (!heard.has(name + k.id)) { heard.add(name + k.id); track(name, {track_id: k.id, track_title: k.t}); } };
+  audio.addEventListener('timeupdate', () => { if (current && audio.duration && audio.currentTime >= audio.duration / 2) once('listen_50', current); });
+  audio.addEventListener('ended', () => { if (current) once('listen_complete', current); next(); });
+  audio.addEventListener('loadedmetadata', () => { seek.max = audio.duration || 90; });
+  seek.addEventListener('input', () => { audio.currentTime = +seek.value; });
+  let dragging = false;
+  seek.addEventListener('pointerdown', () => dragging = true);
+  addEventListener('pointerup', () => dragging = false);
+
+  /* рисунок звука: столбики громкости отрывка (media/peaks.json, собирает make_media.sh), сыгранное — янтарём */
+  let peaks = {};
+  fetch('media/peaks.json').then(r => r.json()).then(d => { peaks = d; drawn = ''; }).catch(() => {});
+  const cv = $('#tpWave'), cx = cv.getContext('2d');
+  const amber = getComputedStyle(root).getPropertyValue('--amber').trim();
+  let drawn = '';
+  new ResizeObserver(() => drawn = '').observe(cv);
+  const drawWave = p => {
+    const key = (current ? current.id : '') + Math.round(p * 1000);
+    if (key === drawn) return;
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    drawn = key;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const v = (current && peaks[current.id]) || [], n = Math.floor(W / 3);
+    for (let i = 0; i < n; i++) {
+      const h = Math.max(2, (v.length ? v[Math.floor(i * v.length / n)] / 100 : 0) * H);
+      cx.fillStyle = i < p * n ? amber : 'rgba(239,231,218,.26)';
+      cx.fillRect(i * 3, (H - h) / 2, 2, h);
+    }
+  };
+
+  /* таймкод ММ:СС:КК, 30 кадров в секунду, как в монтажке */
+  const pad = n => String(n).padStart(2, '0');
+  const tc = $('#tc');
+  const tick = () => {
+    const t = audio.currentTime || 0;
+    tc.textContent = `${pad(Math.floor(t / 60))}:${pad(Math.floor(t % 60))}:${pad(Math.floor((t % 1) * 30))}`;
+    if (!dragging) seek.value = t;
+    drawWave((dragging ? +seek.value : t) / (audio.duration || 90));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  /* пока музыка не играет, кадр следует за разделом */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && (!current || audio.paused)) showScene(e.target.dataset.scene);
+  }), {threshold: .45});
+  document.querySelectorAll('section[data-scene]').forEach(s => io.observe(s));
+
+  /* шапка темнеет после первого экрана */
+  const bar = $('.bar');
+  addEventListener('scroll', () => bar.classList.toggle('is-solid', scrollY > innerHeight * .5), {passive:true});
+
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved || (/^ru|^uk|^be|^kk/i.test(navigator.language || '') ? 'ru' : 'en'));
+  typograf();
+})();
+</script>
+</body>
+</html>
