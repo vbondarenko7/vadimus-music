@@ -330,6 +330,14 @@ footer button{text-decoration:underline;text-underline-offset:.22em;text-decorat
         </summary>
         <ol class="sheet" id="sheetSeries" start="28"></ol>
       </details>
+      <details class="more-tracks" id="sea">
+        <summary>
+          <span lang="ru">Серия «Море»</span><span lang="en">Sea series</span>
+          <span class="meta num" id="seaCount"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <ol class="sheet" id="sheetSea" start="58"></ol>
+      </details>
 
       <div class="license">
         <h3><span lang="ru">Что можно с купленным треком</span><span lang="en">What you can do with a track</span></h3>
@@ -623,8 +631,19 @@ footer button{text-decoration:underline;text-underline-offset:.22em;text-decorat
     {id:'a28', t:'Ambient 28', bpm:105, len:'2:32', ru:'Блуждающие огни', en:'Wandering lights'},
     {id:'a29', t:'Ambient 29', bpm:105, len:'2:45', ru:'Песня глубины', en:'Song of the deep'},
     {id:'a30', t:'Ambient 30', bpm:105, len:'3:03', ru:'Поворот, с надеждой', en:'A turning point, hopeful'},
+    /* серия «Море» (14.12.2026), своих петель нет — фон не меняется */
+    {id:'s01', t:'Sea Mix 01', bpm:120, len:'8:50', ru:'Медленно мы исцеляемся', en:'Slowly we heal'},
+    {id:'s02', t:'Sea Mix 02', bpm:120, len:'7:02', ru:'Знает только море', en:'Only the sea knows'},
+    {id:'s03', t:'Sea Mix 03', bpm:120, len:'9:34', ru:'Когда-то мы были молоды', en:'We were young once'},
+    {id:'s04', t:'Sea Mix 04', bpm:120, len:'12:06', ru:'Снова живой', en:'Alive again'},
+    {id:'s05', t:'Sea Mix 05', bpm:120, len:'9:59', ru:'Я буду помнить', en:'I will remember'},
+    {id:'s06', t:'Sea Mix 06', bpm:120, len:'11:40', ru:'Учиться быть одному', en:'Learning to be alone'},
+    {id:'s07', t:'Sea Mix 07', bpm:120, len:'10:45', ru:'Завтра мы идём дальше', en:'Tomorrow we go on'},
+    {id:'s08', t:'Sea Mix 08', bpm:120, len:'15:59', ru:'Некуда спешить', en:'Nowhere to hurry'},
+    {id:'s09', t:'Sea Mix 09', bpm:120, len:'18:29', ru:'Всё, что мы есть, — это сейчас', en:'All we are is now'},
+    {id:'s10', t:'Sea Mix 10', bpm:120, len:'11:05', ru:'Вся жизнь впереди', en:'Whole life ahead'},
   ];
-  const FILM = 7, SERIES = 27; /* 0–6 из фильма; 7–26 «Другие треки»; дальше серия Cinematic Ambient */
+  const FILM = 7, SERIES = 27, SEA = 57; /* 0–6 из фильма; 7–26 «Другие треки»; 27–56 серия Cinematic Ambient; дальше серия «Море» */
   const $ = s => document.querySelector(s);
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -658,8 +677,10 @@ footer button{text-decoration:underline;text-underline-offset:.22em;text-decorat
   sheet.innerHTML = TRACKS.slice(0, FILM).map(rowHtml).join('');
   $('#sheetMore').innerHTML = TRACKS.slice(FILM, SERIES).map(rowHtml).join('');
   $('#moreCount').textContent = SERIES - FILM;
-  $('#sheetSeries').innerHTML = TRACKS.slice(SERIES).map(rowHtml).join('');
-  $('#seriesCount').textContent = TRACKS.length - SERIES;
+  $('#sheetSeries').innerHTML = TRACKS.slice(SERIES, SEA).map(rowHtml).join('');
+  $('#seriesCount').textContent = SEA - SERIES;
+  $('#sheetSea').innerHTML = TRACKS.slice(SEA).map(rowHtml).join('');
+  $('#seaCount').textContent = TRACKS.length - SEA;
 
   /* неразрывный пробел после коротких русских слов */
   const typograf = () => {
@@ -751,7 +772,7 @@ footer button{text-decoration:underline;text-underline-offset:.22em;text-decorat
     audio.play().catch(() => {});
     showNow(k); showScene(id);
     const i = TRACKS.indexOf(k);
-    if (i >= SERIES) $('#series').open = true; else if (i >= FILM) more.open = true;
+    if (i >= SEA) $('#sea').open = true; else if (i >= SERIES) $('#series').open = true; else if (i >= FILM) more.open = true;
     tp.classList.add('is-on');
     document.body.style.setProperty('--tp', tp.offsetHeight + 'px');
   };
